@@ -1,0 +1,62 @@
+[
+  {
+    "Provinsi": "Jambi",
+    "Kab Kota": "BUNGO",
+    "Kecamatan": "Pelepat",
+    "Desa": "Dwi Karya Bakti",
+    "Tanggal": "06-07-2026",
+    "Waktu": "01:51 WIB",
+    "Satelit": "NASA-NOAA20",
+    "Confidence": "Medium",
+    "Latitude": "-1.73158",
+    "Longitude": "102.1983"
+  },
+  {
+    "Provinsi": "Jambi",
+    "Kab Kota": "MERANGIN",
+    "Kecamatan": "Renah Pembarap",
+    "Desa": "Air Batu",
+    "Tanggal": "06-07-2026",
+    "Waktu": "14:12 WIB",
+    "Satelit": "NASA-SNPP",
+    "Confidence": "Medium",
+    "Latitude": "-2.17225",
+    "Longitude": "102.11571"
+  },
+  {
+    "Provinsi": "Jambi",
+    "Kab Kota": "SAROLANGUN",
+    "Kecamatan": "Bathin VIII",
+    "Desa": "Pulau Lintang",
+    "Tanggal": "06-07-2026",
+    "Waktu": "14:31 WIB",
+    "Satelit": "NASA-NOAA20",
+    "Confidence": "Medium",
+    "Latitude": "-2.30796",
+    "Longitude": "102.55743"
+  },
+  {
+    "Provinsi": "Jambi",
+    "Kab Kota": "SAROLANGUN",
+    "Kecamatan": "Bathin VIII",
+    "Desa": "Pulau Lintang",
+    "Tanggal": "06-07-2026",
+    "Waktu": "14:12 WIB",
+    "Satelit": "NASA-SNPP",
+    "Confidence": "Medium",
+    "Latitude": "-2.30775",
+    "Longitude": "102.55691"
+  },
+  {
+    "Provinsi": "Jambi",
+    "Kab Kota": "TANJUNG JABUNG BARAT",
+    "Kecamatan": "Betara",
+    "Desa": "Terjun Gajah",
+    "Tanggal": "06-07-2026",
+    "Waktu": "01:32 WIB",
+    "Satelit": "NASA-SNPP",
+    "Confidence": "Medium",
+    "Latitude": "-1.203",
+    "Longitude": "103.38098"
+  }
+]

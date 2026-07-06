@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hotspot Map Canvas</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin=""/>
+    <style>
+        body, html { margin: 0; padding: 0; width: 100%; height: 100%; background: #1a1a2e; }
+        #map { width: 100vw; height: 100vh; }
+
+        /* Legend */
+        .legend {
+            background: rgba(20, 20, 40, 0.85);
+            padding: 10px 14px;
+            border-radius: 8px;
+            color: #fff;
+            font-family: Arial, sans-serif;
+            font-size: 13px;
+            line-height: 1.8;
+            border: 1px solid rgba(255,255,255,0.15);
+            backdrop-filter: blur(4px);
+        }
+        .legend b { font-size: 13px; display: block; margin-bottom: 4px; color: #ffd700; }
+        .legend-item { display: flex; align-items: center; gap: 6px; }
+        .dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+        .dot-high   { background: #ff3b3b; box-shadow: 0 0 6px #ff3b3b; }
+        .dot-medium { background: #ff9500; box-shadow: 0 0 6px #ff9500; }
+        .dot-low    { background: #ffd700; box-shadow: 0 0 6px #ffd700; }
+
+        /* Header banner */
+        #header {
+            position: absolute;
+            top: 12px; left: 50%; transform: translateX(-50%);
+            z-index: 1000;
+            background: rgba(20, 20, 40, 0.88);
+            color: #fff;
+            padding: 8px 18px;
+            border-radius: 20px;
+            font-family: Arial, sans-serif;
+            font-size: 14px;
+            font-weight: bold;
+            border: 1px solid rgba(255,200,0,0.4);
+            white-space: nowrap;
+        }
+        #header span { color: #ffd700; }
+    </style>
+</head>
+<body>
+    <div id="header">🔥 HOTSPOT — <span id="title-info">Loading...</span></div>
+    <div id="map"></div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+    <script>
+        // ── Parse URL params ──────────────────────────────────────
+        const urlParams = new URLSearchParams(window.location.search);
+        const label     = urlParams.get('label') || '';
+        const rawData   = urlParams.get('data')  || '';
+
+        // hotspots = array of { lat, lon, confidence, kecamatan, desa, satelit, tanggal }
+        let hotspots = [];
+        try {
+            hotspots = JSON.parse(decodeURIComponent(rawData));
+        } catch (e) {
+            console.error('Gagal parse data:', e);
+        }
+
+        document.getElementById('title-info').textContent =
+            `${label} • ${hotspots.length} Titik`;
+
+        // ── Inisialisasi Peta ─────────────────────────────────────
+        const map = L.map('map', { zoomControl: true }).setView([-1.6101, 103.6131], 8);
+
+        // Base Map (OpenStreetMap)
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '© OpenStreetMap'
+        }).addTo(map);
+
+        // WMS Layer GeoServer Jambi
+        L.tileLayer.wms('https://phl.kehutanan.go.id/geoapps/jambi/ows', {
+            layers: 'jambi:perizinan_berusaha_pemanfaatan_hutan',
+            format: 'image/png',
+            transparent: true,
+            version: '1.1.0',
+            opacity: 0.6
+        }).addTo(map);
+
+        // ── Fungsi Buat Marker SVG Berbasis Confidence ────────────
+        function makeIcon(confidence) {
+            const conf = (confidence || '').toLowerCase();
+            let color = '#ffd700';      // low  = kuning
+            if (conf === 'high')   color = '#ff3b3b'; // merah
+            if (conf === 'medium') color = '#ff9500'; // oranye
+
+            const svg = `
+                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 22 22">
+                    <circle cx="11" cy="11" r="8" fill="${color}" stroke="#fff" stroke-width="2"
+                        style="filter:drop-shadow(0 0 4px ${color})"/>
+                    <circle cx="11" cy="11" r="3" fill="#fff" opacity="0.8"/>
+                </svg>`;
+
+            return L.divIcon({
+                html: svg,
+                className: '',
+                iconSize: [22, 22],
+                iconAnchor: [11, 11],
+                popupAnchor: [0, -12]
+            });
+        }
+
+        // ── Tambahkan Semua Marker ────────────────────────────────
+        const markers = [];
+        hotspots.forEach((h, i) => {
+            const marker = L.marker([h.lat, h.lon], { icon: makeIcon(h.confidence) });
+            marker.bindPopup(
+                `<b>#${i + 1}</b><br>` +
+                `🏙 <b>${h.kabupaten}</b><br>` +
+                `📍 Kec. ${h.kecamatan}, ${h.desa}<br>` +
+                `📡 ${h.satelit} (${h.confidence})<br>` +
+                `🗓 ${h.tanggal}`
+            );
+            marker.addTo(map);
+            markers.push(marker);
+        });
+
+        // ── Auto-fit ke semua marker ──────────────────────────────
+        if (markers.length > 0) {
+            const group = L.featureGroup(markers);
+            map.fitBounds(group.getBounds().pad(0.15));
+        }
+
+        // ── Legend ───────────────────────────────────────────────
+        const legend = L.control({ position: 'bottomright' });
+        legend.onAdd = () => {
+            const div = L.DomUtil.create('div', 'legend');
+            div.innerHTML =
+                `<b>🔥 Confidence</b>` +
+                `<div class="legend-item"><span class="dot dot-high"></span> High</div>` +
+                `<div class="legend-item"><span class="dot dot-medium"></span> Medium</div>` +
+                `<div class="legend-item"><span class="dot dot-low"></span> Low</div>`;
+            return div;
+        };
+        legend.addTo(map);
+    </script>
+</body>
+</html>
